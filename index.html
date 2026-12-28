@@ -1,0 +1,242 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>AUDIO MIXER PRO</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#100a19;color:#fff;font-family:Arial,sans-serif}
+header{padding:18px;background:#1c1028;border-bottom:2px solid #8b26b2}
+h1{font-size:23px;margin:0;color:#ffae18}
+small{color:#bba8c9}
+nav{display:flex;gap:7px;padding:10px;background:#190f24;position:sticky;top:0;z-index:2}
+button{border:1px solid #75428c;background:#342044;color:white;border-radius:8px;padding:10px;font-weight:bold}
+button.active{background:#f5a51b;color:#25142b}
+main{padding:10px}
+.panel{background:#281438;border:1px solid #794493;border-radius:12px;padding:12px;margin-bottom:12px}
+.channels{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.channel{background:linear-gradient(#58166c,#281039);border:1px solid #a34bc1;border-radius:12px;padding:10px;min-width:0}
+.channel h2{font-size:18px;color:#ffbd35;margin:0 0 12px}
+label{display:block;font-size:12px;color:#e3c8f1;margin:12px 0 5px}
+input[type=range]{width:100%;accent-color:#ffad19}
+input[type=file]{width:100%;font-size:11px;margin-top:8px}
+input[type=range]{touch-action:pan-y}
+select{width:100%;padding:9px;background:#190f24;color:white;border:1px solid #80519a;border-radius:7px}
+.value{text-align:center;color:#ffc34e;font-weight:bold;font-size:13px}
+.controls{display:flex;gap:5px;margin-top:12px}
+.controls button{flex:1;padding:8px 3px;font-size:11px}
+.muted{background:#9c3030!important}
+.master{background:#32113e}
+.meters{display:flex;gap:10px;justify-content:center;height:125px;align-items:end}
+.meter{height:100%;width:23px;background:#100b18;border-radius:5px;overflow:hidden;display:flex;align-items:end}
+.level{width:100%;height:0;background:linear-gradient(to top,#58d82c 0%,#b5e42b 65%,#ffb51b 85%,#ed3939 100%);transition:height .08s}
+.hidden{display:none}
+#rackView,#patchView{display:none}
+.rackitem{background:#311344;border:1px solid #8e42aa;border-radius:10px;padding:14px;margin:10px 0}
+footer{text-align:center;color:#9985a7;padding:20px;font-size:11px}
+</style>
+</head>
+<body>
+<header>
+<h1>🎧 AUDIO MIXER <span style="color:white">PRO</span></h1>
+<small>DIGITAL AUDIO MIXING CONSOLE · V1.0</small>
+</header>
+<nav>
+<button class="active" onclick="page('mix',this)">MIXER</button>
+<button onclick="page('rack',this)">VIRTUAL RACK</button>
+<button onclick="page('patch',this)">PATCH</button>
+</nav>
+
+<main id="mixView">
+<div class="channels">
+<div class="channel" id="ch1">
+<h2>CH 1 <span style="float:right;color:#ffb31b;font-size:10px">● LIVE</span></h2>
+<label>INPUT AUDIO</label>
+<input type="file" id="file1" accept="audio/*">
+<button onclick="play(1)" style="width:100%;margin-top:8px">▶ PLAY CH 1</button>
+<label>GAIN <span id="gain1v">0 dB</span></label>
+<input type="range" id="gain1" min="-20" max="20" value="0">
+<label>HIGH <span id="high1v">0 dB</span></label>
+<input type="range" id="high1" min="-15" max="15" value="0">
+<label>MID <span id="mid1v">0 dB</span></label>
+<input type="range" id="mid1" min="-15" max="15" value="0">
+<label>LOW <span id="low1v">0 dB</span></label>
+<input type="range" id="low1" min="-15" max="15" value="0">
+<label>AUX 1</label>
+<input type="range" id="aux1" min="0" max="100" value="0">
+<label>PAN</label>
+<input type="range" id="pan1" min="-100" max="100" value="0">
+<label>FADER <span id="fader1v">80%</span></label>
+<input type="range" id="fader1" min="0" max="100" value="80">
+<div class="controls">
+<button id="mute1" onclick="toggleMute(1)">MUTE</button>
+<button id="solo1" onclick="toggleSolo(1)">SOLO</button>
+</div>
+</div>
+
+<div class="channel" id="ch2">
+<h2>CH 2 <span style="float:right;color:#ffb31b;font-size:10px">● LIVE</span></h2>
+<label>INPUT AUDIO</label>
+<input type="file" id="file2" accept="audio/*">
+<button onclick="play(2)" style="width:100%;margin-top:8px">▶ PLAY CH 2</button>
+<label>GAIN <span id="gain2v">0 dB</span></label>
+<input type="range" id="gain2" min="-20" max="20" value="0">
+<label>HIGH <span id="high2v">0 dB</span></label>
+<input type="range" id="high2" min="-15" max="15" value="0">
+<label>MID <span id="mid2v">0 dB</span></label>
+<input type="range" id="mid2" min="-15" max="15" value="0">
+<label>LOW <span id="low2v">0 dB</span></label>
+<input type="range" id="low2" min="-15" max="15" value="0">
+<label>AUX 1</label>
+<input type="range" id="aux2" min="0" max="100" value="0">
+<label>PAN</label>
+<input type="range" id="pan2" min="-100" max="100" value="0">
+<label>FADER <span id="fader2v">80%</span></label>
+<input type="range" id="fader2" min="0" max="100" value="80">
+<div class="controls">
+<button id="mute2" onclick="toggleMute(2)">MUTE</button>
+<button id="solo2" onclick="toggleSolo(2)">SOLO</button>
+</div>
+</div>
+</div>
+
+<div class="panel master" style="margin-top:12px">
+<h2 style="color:#ffb51c;margin-top:0">MASTER OUTPUT</h2>
+<div class="meters">
+<div class="meter"><div class="level" id="meterL"></div></div>
+<div class="meter"><div class="level" id="meterR"></div></div>
+</div>
+<div style="display:flex;justify-content:space-around">
+<small>LEFT</small><small>RIGHT</small>
+</div>
+<label>MASTER VOLUME <span id="masterv">80%</span></label>
+<input type="range" id="master" min="0" max="100" value="80">
+<button onclick="stopAll()" style="width:100%;margin-top:10px;background:#922f36">■ STOP ALL AUDIO</button>
+</div>
+</main>
+
+<main id="rackView">
+<h2 style="color:#ffb51c">VIRTUAL RACK</h2>
+<div class="rackitem">
+<h3>🟢 EQX · GRAPHIC EQUALIZER</h3>
+<label>LOW FREQUENCY</label><input type="range" min="-12" max="12" value="0">
+<label>MID FREQUENCY</label><input type="range" min="-12" max="12" value="0">
+<label>HIGH FREQUENCY</label><input type="range" min="-12" max="12" value="0">
+<button onclick="alert('EQX prototype')">SETTING</button>
+</div>
+<div class="rackitem">
+<h3>🟢 ZQ DEEP · MAXIMIZER</h3>
+<label>PROCESSING</label><input type="range" min="0" max="100" value="50">
+</div>
+<div class="rackitem">
+<h3>🟢 ZQLMS · SPEAKER MANAGEMENT</h3>
+<label>OUTPUT LEVEL</label><input type="range" min="0" max="100" value="80">
+</div>
+</main>
+
+<main id="patchView">
+<h2 style="color:#ffb51c">VIRTUAL PATCH PANEL</h2>
+<div class="panel">
+<p>🟠 AUDIO SOURCE → CH 1</p>
+<p>🟣 AUDIO SOURCE → CH 2</p>
+<p>🟢 CH 1 + CH 2 → MASTER</p>
+<small>Virtual routing overview</small>
+</div>
+</main>
+
+<footer>AUDIO MIXER PRO · ORIGINAL PROJECT</footer>
+
+<script>
+let ctx=null, channels={}, muted={1:false,2:false}, solo={1:false,2:false};
+
+function init(){
+ if(ctx)return;
+ ctx=new(window.AudioContext||window.webkitAudioContext)();
+ [1,2].forEach(n=>{
+  let source=ctx.createMediaElementSource(document.getElementById('audio'+n));
+  let gain=ctx.createGain();
+  let low=ctx.createBiquadFilter();low.type='lowshelf';low.frequency.value=250;
+  let mid=ctx.createBiquadFilter();mid.type='peaking';mid.frequency.value=1000;mid.Q.value=1;
+  let high=ctx.createBiquadFilter();high.type='highshelf';high.frequency.value=4000;
+  let pan=ctx.createStereoPanner();
+  source.connect(low);low.connect(mid);mid.connect(high);high.connect(gain);
+  gain.connect(pan);pan.connect(ctx.destination);
+  channels[n]={gain,low,mid,high,pan,source};
+ });
+}
+</script>
+<script>
+/* Audio elements are created before audio initialization */
+</script>
+<audio id="audio1" preload="metadata"></audio>
+<audio id="audio2" preload="metadata"></audio>
+<script>
+function initAudio(){
+ if(ctx)return;
+ init();
+}
+[1,2].forEach(n=>{
+ document.getElementById('file'+n).addEventListener('change',e=>{
+  if(!e.target.files[0])return;
+  let audio=document.getElementById('audio'+n);
+  audio.src=URL.createObjectURL(e.target.files[0]);
+  audio.load();
+ });
+ ['gain','high','mid','low','pan','fader'].forEach(k=>{
+  let el=document.getElementById(k+n);
+  el.addEventListener('input',()=>{
+   let v=Number(el.value);
+   document.getElementById(k+n+'v')?.replaceChildren(document.createTextNode(k==='fader'?v+'%':v+' dB'));
+   if(!ctx)return;
+   if(k==='gain')channels[n].gain.gain.value=Math.pow(10,v/20)*Number(document.getElementById('fader'+n).value)/100;
+   if(k==='high')channels[n].high.gain.value=v;
+   if(k==='mid')channels[n].mid.gain.value=v;
+   if(k==='low')channels[n].low.gain.value=v;
+   if(k==='pan')channels[n].pan.pan.value=v/100;
+   if(k==='fader')channels[n].gain.gain.value=Math.pow(10,Number(document.getElementById('gain'+n).value)/20)*v/100;
+  });
+ });
+});
+document.getElementById('master').addEventListener('input',e=>{
+ document.getElementById('masterv').textContent=e.target.value+'%';
+});
+function play(n){
+ initAudio();
+ if(ctx.state==='suspended')ctx.resume();
+ let a=document.getElementById('audio'+n);
+ if(!a.src){alert('Pilih file audio CH '+n+' terlebih dahulu');return}
+ a.play();
+}
+function toggleMute(n){
+ muted[n]=!muted[n];
+ document.getElementById('mute'+n).classList.toggle('muted',muted[n]);
+ updateMix();
+}
+function toggleSolo(n){
+ solo[n]=!solo[n];
+ document.getElementById('solo'+n).classList.toggle('active',solo[n]);
+ updateMix();
+}
+function updateMix(){
+ [1,2].forEach(n=>{
+  if(!ctx)return;
+  let anySolo=solo[1]||solo[2];
+  let active=!muted[n]&&(!anySolo||solo[n]);
+  let f=Number(document.getElementById('fader'+n).value)/100;
+  let g=Number(document.getElementById('gain'+n).value);
+  channels[n].gain.gain.value=active?f*Math.pow(10,g/20):0;
+ });
+}
+function stopAll(){
+ [1,2].forEach(n=>{let a=document.getElementById('audio'+n);a.pause();a.currentTime=0});
+}
+function page(p,b){
+ ['mix','rack','patch'].forEach(x=>document.getElementById(x+'View').style.display=x===p?'block':'none');
+ document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));
+ b.classList.add('active');
+}
+</script>
+</body>
+</html>
