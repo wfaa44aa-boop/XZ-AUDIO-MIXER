@@ -667,4 +667,43 @@ new MutationObserver(makeKnobs).observe(document.getElementById("gearList"),{chi
 .cable{stroke-width:4;opacity:.85;filter:drop-shadow(0 3px 3px #000)}
 .route{font-size:12px;line-height:2;background:#1c0524;border:1px solid #4a145e;border-radius:8px;padding:10px 12px}
 #cableHint{font-size:11px!important;color:#fbbf24!important}
+</style><style>
+/* ===== TAMPILAN V3 REAL ===== */
+body{background:radial-gradient(120% 90% at 50% 0%,#3b0a4a,#12021a 70%)}
+header{background:linear-gradient(180deg,#2a0a35,#14031c);box-shadow:0 4px 14px #000c}
+.screen{background:transparent}
+.strip,.card,.panel,.gear{background:linear-gradient(180deg,#341040,#1c0524);border:1px solid #6b21a8;border-radius:10px;box-shadow:inset 0 1px 0 #ffffff2a,inset 0 -12px 20px #0007,0 8px 18px #0009}
+.knob{background:repeating-conic-gradient(#52525b 0 5deg,#18181b 5deg 10deg);border:2px solid #09090b;box-shadow:0 6px 12px #000c,inset 0 2px 3px #fff7,inset 0 -6px 9px #000}
+.knob:after{background:#fbbf24;box-shadow:0 0 7px #f59e0b;border-radius:2px}
+.track{background:#09090b;box-shadow:inset 0 0 6px #000,1px 0 0 #ffffff33;border-radius:3px;width:5px}
+.thumb{background:linear-gradient(180deg,#fafafa,#a1a1aa 55%,#52525b);border:1px solid #09090b;border-radius:4px;box-shadow:0 6px 12px #000d,inset 0 1px 0 #fff}
+.master .thumb{background:linear-gradient(180deg,#f87171,#991b1b)}
+.vu{border-radius:3px;box-shadow:inset 0 0 10px #000}
+.opt,.grid button,.menuitem{background:linear-gradient(180deg,#27272a,#111827);box-shadow:inset 0 1px 0 #ffffff26,0 4px 9px #0008}
+.opt.on,.grid button.on{background:linear-gradient(180deg,#fbbf24,#d97706)}
+.nav{background:linear-gradient(180deg,#1c0524,#09090b);box-shadow:0 -4px 14px #000c}
+/* rack */
+.face{border:2px solid #09090b;border-radius:6px;box-shadow:inset 0 2px 0 #ffffff66,inset 0 -18px 28px #0006,0 10px 20px #000a}
+.face.eqface{background:repeating-linear-gradient(90deg,#e4e4e7 0 2px,#d4d4d8 2px 4px)}
+.face.peqface{background:repeating-linear-gradient(90deg,#3f3f46 0 2px,#27272a 2px 4px)}
+.face.maxface{background:repeating-linear-gradient(90deg,#fb923c 0 2px,#ea580c 2px 4px)}
+.face.lmsface{background:repeating-linear-gradient(90deg,#1d4ed8 0 2px,#1e3a8a 2px 4px)}
+.face .brand{background:#09090bcc;color:#fff;padding:3px 8px;border-radius:3px;font-size:11px;letter-spacing:1px}
+.ear{background:linear-gradient(90deg,#52525b,#18181b 55%,#3f3f46)}
+.ear i{width:13px;height:13px;background:radial-gradient(circle at 35% 30%,#fafafa,#71717a 55%,#09090b);box-shadow:0 2px 4px #000,inset 0 -2px 3px #000}
+.oknob,.mknob{width:46px;height:46px;background:repeating-conic-gradient(#52525b 0 5deg,#09090b 5deg 10deg);box-shadow:0 7px 13px #000c,inset 0 2px 3px #fff7}
+.oknob:after,.mknob:after{background:#fbbf24;box-shadow:0 0 7px #f59e0b}
+.band{box-shadow:inset 0 1px 0 #ffffff33,0 3px 7px #0008}
+.peqMini{border:1px solid #52525b;border-radius:5px;box-shadow:inset 0 0 22px #000}
+.dot{box-shadow:0 0 11px currentColor}
+#addGear{background:#14031ccc;box-shadow:inset 0 0 24px #000}
+/* panel belakang */
+#scrPanel .unit{border:2px solid #09090b;border-radius:7px;box-shadow:inset 0 2px 0 #ffffff44,inset 0 -16px 26px #0008,0 10px 20px #000a;background:repeating-linear-gradient(90deg,#164e63 0 2px,#0f3547 2px 4px)}
+#scrPanel .unit.black{background:repeating-linear-gradient(90deg,#27272a 0 2px,#18181b 2px 4px)}
+#scrPanel .unit .brand{background:#09090bcc;padding:3px 8px;border-radius:3px}
+#scrPanel .jrow{text-shadow:0 2px 3px #000}
+#scrPanel .jack{background:radial-gradient(circle at 35% 30%,#fafafa,#9ca3af 48%,#374151 78%,#09090b);box-shadow:0 6px 12px #000c,inset 0 2px 4px #fff,inset 0 -5px 8px #000}
+#scrPanel .jack.xlr{background:radial-gradient(circle at 35% 30%,#52525b,#18181b 65%,#000)}
+#scrPanel .jack:before{box-shadow:inset 0 3px 7px #000,0 1px 0 #ffffff55}
+.cable{stroke-width:5;opacity:.95;filter:drop-shadow(0 5px 4px #000c)}
 </style>
