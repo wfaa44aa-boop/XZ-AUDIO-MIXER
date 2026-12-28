@@ -649,4 +649,22 @@ k.onpointerup=k.onpointercancel=()=>k.onpointermove=null;});
 k.addEventListener("click",e=>e.stopPropagation());});}
 makeKnobs();
 new MutationObserver(makeKnobs).observe(document.getElementById("gearList"),{childList:true,subtree:true});
-</script>
+</script><style>
+/* PANEL BELAKANG V2 */
+#scrPanel .unit{padding:30px 10px 16px 34px;margin-bottom:12px;border:2px solid #4b5563;border-radius:8px;background:linear-gradient(180deg,#1e3a4c,#0f2233)}
+#scrPanel .unit.black{background:linear-gradient(180deg,#27272a,#09090b)}
+#scrPanel .unit .brand{font-size:14px;top:7px;left:34px}
+#scrPanel .unit .slot{width:22px;height:22px;line-height:22px;font-size:12px;left:6px}
+#scrPanel .jrow{font-size:10px;font-weight:bold;line-height:1.5;gap:6px}
+#scrPanel .jack{width:50px;height:50px;border:3px solid #e5e7eb;box-shadow:0 4px 9px #000c,inset 0 2px 4px #fff}
+#scrPanel .jack.xlr{width:58px;height:58px}
+#scrPanel .jack.sel{outline:4px solid #f59e0b;border-color:#f59e0b}
+#scrPanel .tiny{font-size:9px}
+#scrPanel .power{font-size:9px}
+#scrPanel .power i{width:24px;height:32px;border-radius:3px;box-shadow:0 0 10px #dc2626}
+#scrPanel .empty{height:96px}
+#scrPanel .empty b{font-size:16px}
+.cable{stroke-width:4;opacity:.85;filter:drop-shadow(0 3px 3px #000)}
+.route{font-size:12px;line-height:2;background:#1c0524;border:1px solid #4a145e;border-radius:8px;padding:10px 12px}
+#cableHint{font-size:11px!important;color:#fbbf24!important}
+</style>
