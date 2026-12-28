@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>XZ AUDIO MIXER</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overscroll-behavior:none}
+body{margin:0;color:#fff;font-family:Arial;background:#1c0524;overflow:hidden}
+header{height:50px;display:flex;justify-content:space-between;align-items:center;padding:0 10px;background:#1c0524;border-bottom:1px solid #3b0a4a}
+h1{margin:0;font-size:16px;text-align:center}h1 span{background:#f59e0b;color:#000;font-size:8px;padding:2px 5px;border-radius:3px}
+.sub{color:#d8b4fe;font-size:6px;letter-spacing:3px;text-align:center}
+.screen{display:none;height:calc(100vh - 110px);overflow-y:auto;padding:5px;background:#1c0524}
+.screen.on{display:block}
+#scrMixer{overflow:hidden}
+.nav{height:60px;display:flex;background:#14031c;border-top:1px solid #3b0a4a}
+.nav button{flex:1;border:0;background:none;color:#a78bfa;font-size:8px;font-weight:bold}
+.nav button.on{color:#f59e0b}
+.nav button span{display:block;font-size:17px;margin-bottom:2px}
+.main{display:flex;gap:4px;height:100%}
+.strip{flex:0 0 20%;background:#2a0a35;border:1px solid #4a145e;border-radius:6px;padding:6px 3px;text-align:center;display:flex;flex-direction:column}
+.strip.master{flex:0 0 16%;background:#240830}
+.side{flex:1;display:flex;flex-direction:column;gap:5px;min-width:0;overflow-y:auto}
+.strip h2{margin:0;font-size:11px;text-align:left}
+.clip{float:right;font-size:6px;color:#fca5a5}
+.clip i{display:inline-block;width:7px;height:7px;border-radius:50%;background:#450a0a;margin-left:2px}
+.clip i.on{background:#ef4444}
+.klab{font-size:7px;margin-top:5px;color:#e9d5ff;letter-spacing:1px}
+.knobwrap{position:relative;width:58px;margin:0 auto}
+.knobwrap:before{content:attr(data-l);position:absolute;left:-2px;bottom:2px;font-size:6px;color:#c4b5fd}
+.knobwrap:after{content:attr(data-r);position:absolute;right:-2px;bottom:2px;font-size:6px;color:#c4b5fd}
+.knobbox{position:relative;width:46px;height:46px;margin:0 auto;touch-action:none}
+.arc{position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 225deg,var(--c) 0deg,var(--c) var(--a,135deg),#17051f var(--a,135deg),#17051f 270deg,transparent 270deg);-webkit-mask:radial-gradient(circle,transparent 58%,#000 61%);mask:radial-gradient(circle,transparent 58%,#000 61%)}
+.knob{position:absolute;inset:6px;border-radius:50%;background:#1f2937;border:2px solid #4b5563}
+.knob:after{content:"";position:absolute;left:50%;top:2px;width:3px;height:12px;background:#fff;transform:translateX(-50%)}
+.kval{font-size:8px;font-weight:bold}
+.mini{display:flex;gap:3px;margin:6px 1px 2px}
+.mini button{flex:1;padding:6px 0;border:1px solid #7c2d12;border-radius:4px;background:#2a1206;color:#fdba74;font-size:7px;font-weight:bold}
+.mini button.on{background:#dc2626;color:#fff}
+.faderbox{position:relative;flex:1;min-height:100px;margin:4px 7px 0;touch-action:none}
+.track{position:absolute;left:38%;top:0;bottom:0;width:3px;background:#0a0210}
+.ticks{position:absolute;right:0;top:0;bottom:0;font-size:7px;display:flex;flex-direction:column;justify-content:space-between;color:#d8b4fe}
+.thumb{position:absolute;left:2%;width:34px;height:26px;border-radius:3px;background:#e5e7eb;border:1px solid #1f2937}
+.thumb:before{content:"";position:absolute;left:0;right:0;top:5px;height:2px;background:#9ca3af}
+.thumb:after{content:"";position:absolute;left:0;right:0;top:11px;height:3px;background:#dc2626}
+.master .thumb{background:#dc2626}
+.master .thumb:after{background:#fff}
+.vuwrap{display:flex;gap:4px;justify-content:center;margin-top:5px;flex:1;min-height:0}
+.vu{width:15px;height:100%;background:#0a0210;border:1px solid #3b0a4a;position:relative;overflow:hidden}
+.vu i{position:absolute;bottom:0;left:0;right:0;height:100%;transform-origin:bottom;transform:scaleY(0);background:#14532d}
+.vu:after{content:"";position:absolute;inset:0;background:linear-gradient(to top,transparent 70%,#eab30888 85%,#ef4444cc)}
+.vunums{font-size:7px;display:flex;flex-direction:column;justify-content:space-between;color:#d8b4fe}
+.card{background:#1a2e35;border:1px solid #164e63;border-radius:7px;padding:8px}
+.card h3{margin:0 0 6px;font-size:10px}
+.card small{color:#a5f3fc;font-size:7px;letter-spacing:1px}
+.opt{display:flex;justify-content:space-between;align-items:center;width:100%;padding:8px;margin:4px 0;border:1px solid #164e63;border-radius:6px;background:#0f2027;color:#fff;font-size:10px;text-align:left}
+.opt i{width:14px;height:14px;border-radius:50%;border:2px solid #9ca3af;background:#111;flex:0 0 auto}
+.opt.on{background:#2a1206;border-color:#f59e0b;color:#fdba74;font-weight:bold}
+.opt.on i{background:#f59e0b;border-color:#f59e0b}
+.opt.dis{opacity:.5}
+input[type=range].h{width:100%;height:26px;accent-color:#f59e0b;touch-action:none}
+.info{font-size:9px;line-height:1.7;color:#fdba74}
+.secTitle{margin:8px 2px 10px;color:#f59e0b;font-size:19px}
+.secTitle small{display:block;color:#eee;font-size:10px;margin-top:2px}
+.panel{margin-top:8px;background:#2a0a35;border:1px solid #4a145e;border-radius:8px;padding:11px}
+.panel h3{margin:0 0 8px;font-size:11px;color:#fdba74}
+.grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}
+.grid button{padding:13px 1px;border:0;border-radius:6px;color:#fff;font-weight:bold;font-size:9px;background:#1c0524}
+.grid button.on{background:#f59e0b;color:#000}
+#title{font-size:13px;color:#facc15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bigbtn{width:100%;padding:12px;border:0;border-radius:6px;background:#f59e0b;color:#000;font-weight:bold;margin-bottom:6px}
+.gear{margin-bottom:14px;background:#2a0a35;border:1px solid #4a145e;border-radius:9px;padding:9px}
+.gearhead{display:flex;align-items:center;gap:7px;margin-bottom:7px}
+.dot{width:10px;height:10px;border-radius:50%;background:#22c55e;flex:0 0 auto}
+.gear.bypassed .dot{background:#ef4444}
+.gear.bypassed .face{opacity:.45}
+.gearname{flex:1}.gearname b{color:#f59e0b;font-size:15px}
+.gearname div{font-size:8px;color:#ccc;letter-spacing:1px}
+.gbtn{padding:8px 11px;border:0;border-radius:5px;background:#1c0524;color:#fff;font-size:9px;font-weight:bold}
+.gbtn.setting{background:#f59e0b;color:#000}
+.gbtn.on{background:#dc2626}
+.face{position:relative;border:2px solid #111;border-radius:3px;padding:22px 32px 9px 38px;overflow:hidden;cursor:pointer}
+.ear{position:absolute;top:0;bottom:0;width:24px;background:#27272a;display:flex;flex-direction:column;justify-content:space-around;align-items:center}
+.ear.l{left:0}.ear.r{right:0}
+.ear i{width:10px;height:10px;border-radius:50%;background:#6b7280}
+.face .brand{position:absolute;top:5px;left:38px;font-size:9px;font-weight:bold;font-style:italic}
+.face .brand b{color:#f59e0b}
+.face.eqface{background:#d4d4d8;color:#18181b}
+.face.peqface{background:#27272a}
+.face.maxface{background:#f97316;color:#271103}
+.face.lmsface{background:#1e3a5f}
+.eqrow{display:flex;gap:1px;align-items:end;margin:2px 42px 2px 0;padding:3px 0}
+.eqrow div{flex:1;text-align:center;font-size:5px}
+.eqrow input{writing-mode:vertical-lr;direction:rtl;width:10px;height:44px;accent-color:#18181b;pointer-events:none}
+.eqside{position:absolute;right:30px;top:22px;width:38px;text-align:center;font-size:6px;font-weight:bold}
+.mknob{width:28px;height:28px;margin:2px auto;border-radius:50%;background:#1d4ed8;border:2px solid #111;position:relative}
+.mknob:after{content:"";position:absolute;left:50%;top:2px;width:3px;height:10px;background:#fff;transform:translateX(-50%)}
+.maxrow{display:flex;justify-content:space-around;align-items:end;text-align:center;font-size:7px;font-weight:bold}
+.oknob{width:36px;height:36px;margin:3px auto 2px;border-radius:50%;touch-action:none;position:relative;background:#111827;border:2px solid #271103}
+.oknob:after{content:"";position:absolute;left:50%;top:2px;width:3px;height:12px;background:#fff;transform:translateX(-50%)}
+.vent{width:44px;height:36px;background:repeating-linear-gradient(90deg,#7c2d12 0 4px,transparent 4px 8px)}
+.peqMini{width:100%;height:82px;background:#18181b}
+.bandRow{display:flex;gap:4px;margin-top:5px}
+.band{flex:1;border-radius:5px;padding:5px 2px;text-align:center;font-size:7px;font-weight:bold}
+#addGear{width:100%;padding:20px;border:2px dashed #4a145e;border-radius:8px;background:#1c0524;color:#fff;font-weight:bold}
+#showcase{position:fixed;left:0;right:0;bottom:0;max-height:80vh;z-index:50;background:#2a0a35;border-top:2px solid #f59e0b;padding:14px;display:none;overflow-y:auto}
+#showcase.on{display:block}
+.showitem{display:flex;gap:10px;align-items:center;background:#1c0524;border:1px solid #4a145e;border-radius:8px;padding:10px;margin-top:9px}
+.showitem div{flex:1}.showitem b{color:#f59e0b}.showitem small{display:block;color:#ccc;font-size:9px;margin-top:2px}
+.showitem button{padding:9px 12px;border:0;border-radius:6px;background:#f59e0b;color:#000;font-weight:bold}
+#editor{position:fixed;inset:0;z-index:60;background:#09090b;display:none;flex-direction:column}
+#editor.on{display:flex}
+#edHead{display:flex;justify-content:space-between;align-items:center;padding:10px;background:#18181b}
+#edHead b{color:#f59e0b}
+#edHead button{padding:9px 13px;border:0;border-radius:6px;background:#f59e0b;color:#000;font-weight:bold}
+#edBody{flex:1;overflow:auto;padding:10px}
+#peqSvg{width:100%;height:50vh;background:#18181b;touch-action:none}
+.eqBig{display:flex;gap:2px;align-items:end;background:#d4d4d8;padding:14px 8px;color:#111}
+.eqBig div{flex:1;text-align:center;font-size:6px}
+.eqBig input{writing-mode:vertical-lr;direction:rtl;width:14px;height:44vh;accent-color:#18181b;touch-action:none}
+.pbtop{display:flex;gap:6px;align-items:center;margin-bottom:8px;flex-wrap:wrap}
+.pbtop button{padding:8px 10px;border:0;border-radius:5px;background:#f59e0b;color:#000;font-size:10px;font-weight:bold}
+.rackwrap{position:relative;background:#0a0210;border:2px solid #3b0a4a;border-radius:6px;padding:7px;overflow:hidden}
+.unit{position:relative;border:1px solid #374151;margin-bottom:7px;padding:20px 8px 9px 27px;background:#132a3a}
+.unit.black{background:#111827}
+.unit .brand{position:absolute;top:4px;left:27px;font-size:10px;font-weight:bold;font-style:italic}
+.unit .brand b{color:#f59e0b}
+.unit .slot{position:absolute;left:5px;top:50%;margin-top:-8px;width:16px;height:16px;border-radius:50%;background:#f59e0b;color:#000;font-size:9px;font-weight:bold;text-align:center;line-height:16px}
+.jrow{display:flex;justify-content:space-around;text-align:center;font-size:7px}
+.jack{width:38px;height:38px;margin:3px auto;border-radius:50%;position:relative;background:#9ca3af;border:2px solid #d1d5db;cursor:pointer}
+.jack:before{content:"";position:absolute;inset:12px;border-radius:50%;background:#000}
+.jack.xlr{width:46px;height:46px;background:#27272a}
+.jack.xlr:before{inset:9px;background:#18181b}
+.jack.sel{border-color:#f59e0b;outline:3px solid #f59e0b}
+.power{text-align:center;font-size:7px}
+.power i{display:block;width:19px;height:25px;margin:3px auto;background:#dc2626}
+.tiny{font-size:6px;line-height:1.55}
+.empty{height:74px;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#a1a1aa}
+.empty b{font-size:13px;letter-spacing:2px}
+#cableSvg{position:absolute;left:0;top:0;pointer-events:none;z-index:5}
+.cable{fill:none;stroke-linecap:round}
+.route{font-size:9px;line-height:1.9;margin-top:8px}.route b{color:#4ade80}
+.menuitem{display:flex;justify-content:space-between;align-items:center;background:#111827;border:1px solid #1f2937;border-radius:10px;padding:16px;margin-bottom:9px;text-align:left;width:100%;color:#fff}
+.menuitem b{font-size:14px}.menuitem em{color:#f59e0b;font-style:normal;display:block;font-size:11px}
+.menuitem small{display:block;color:#cbd5e1;font-size:10px;margin-top:3px}
+.switchRow{display:flex;justify-content:space-between;align-items:center;padding:12px 2px;border-bottom:1px solid #4a145e;font-size:12px}
+.switchRow small{display:block;color:#ccc;font-size:9px;margin-top:3px}
+.sw{width:52px;height:29px;border-radius:20px;background:#374151;border:0;position:relative;flex:0 0 auto}
+.sw:after{content:"";position:absolute;left:3px;top:3px;width:23px;height:23px;border-radius:50%;background:#9ca3af}
+.sw.on{background:#f59e0b}.sw.on:after{left:26px;background:#111}
+#toast{position:fixed;left:50%;bottom:72px;transform:translateX(-50%);background:#27272a;border:1px solid #52525b;color:#fff;font-size:11px;padding:10px 15px;border-radius:22px;display:none;z-index:70;white-space:nowrap;max-width:94vw;overflow:hidden;text-overflow:ellipsis}
+audio{display:none}
+</style></head><body>
+<header><div>☰</div>
+<div><h1>XZ AUDIO MIXER <span>PRO</span></h1><div class="sub">SIMPLE • PROFESSIONAL • ANYWHERE</div></div>
+<div>⚙️</div></header>
+<section class="screen on" id="scrMixer">
+<div class="main">
+<div class="strip" id="strip0"></div><div class="strip" id="strip1"></div>
+<div class="strip master" id="stripM"></div>
+<div class="side">
+<div class="card"><h3>INPUT SOURCES</h3>
+<small>CH 1 SOURCE</small><div id="src0"></div>
+<small>CH 2 SOURCE</small><div id="src1"></div></div>
+<div class="card"><h3>OUTPUT MASTER</h3><div id="outs"></div></div>
+<div class="card"><h3>LEVEL OUTPUT</h3>
+<input type="range" class="h" id="levelOut" min="0" max="100" value="100">
+<div style="text-align:right;color:#fbbf24" id="levelLab">100%</div></div>
+<div class="card"><h3>INFO OUTPUT</h3>
+<div class="info" id="infoOut">Output sedang aktif ke<br><b>Speaker Internal</b></div>
+<table style="width:100%;font-size:9px">
+<tr><td>Sample Rate</td><td style="text-align:right" id="sr">48 kHz</td></tr>
+<tr><td>Latency</td><td style="text-align:right" id="lat">13 ms</td></tr>
+<tr><td>Buffer Size</td><td style="text-align:right">480</td></tr></table></div>
+</div></div>
+</section>
+<section class="screen" id="scrPlay">
+<div style="text-align:center;letter-spacing:4px;font-size:13px;margin:6px 0">PLAYBACK INPUT</div>
+<div class="panel"><h3>PLAYBACK CH 2 <span style="float:right;font-size:8px" id="deckState">IDLE</span></h3>
+<div id="title">Belum ada file</div>
+<div class="grid" style="margin-top:9px">
+<button id="play">▶ PLAY</button><button id="pauseBtn">⏸ PAUSE</button><button id="stopBtn">⏹ STOP</button>
+<button id="prev">⏮ PREV</button><button id="next">NEXT ⏭</button><button id="shuffleBtn">🔀 ACAK</button>
+<button id="loadBtn">📁 LOAD</button><button id="loopBtn">🔁 ULANG</button><button id="autoDj">🤖 AUTO DJ</button>
+</div>
+<input type="range" class="h" id="seek" min="0" max="100" value="0">
+<div id="plist"></div></div>
+<div class="panel"><h3>MIC + EFEK</h3>
+<div class="grid">
+<button id="micBtn">🎤 MIC ON</button><button id="fKaraoke">🎤 KARAOKE</button><button id="fBass">🔊 BASS</button>
+<button id="fEcho">🔁 ECHO</button><button id="fVerb">🏟 REVERB</button><button id="f8d">🎧 8D</button>
+</div></div>
+<div class="panel" id="goRack"><h3 style="font-size:16px;color:#facc15">🎛 VIRTUAL RACK ›</h3>
+<div style="font-size:10px;color:#ccc">Outboard gear • EQ &amp; Compressor</div></div>
+</section>
+<section class="screen" id="scrRack">
+<div style="display:flex;justify-content:space-between">
+<div class="secTitle">XZ VIRTUAL RACK<small>Modular Processing System</small></div>
+<button id="rackBack" style="width:44px;height:44px;border-radius:50%;border:2px solid #f59e0b;background:none;color:#f59e0b;font-size:19px">←</button></div>
+<div id="gearList"></div>
+<div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px;font-size:10px">
+<span id="accCount">2 / 10 ACC di rack</span>
+<button id="showBtn" style="padding:9px 12px;border:0;border-radius:6px;background:#f59e0b;color:#000;font-weight:bold">SHOWCASE</button></div>
+</section>
+<section class="screen" id="scrPanel">
+<div class="pbtop">
+<button id="panelBack" style="background:none;color:#f59e0b">◀ KEMBALI</button>
+<div style="flex:1"><b style="color:#f59e0b">PANEL BELAKANG</b>
+<div id="cableHint" style="font-size:8px;color:#ccc">Sentuh jack untuk menyambung kabel</div></div>
+<button id="unplugAll" style="background:#3b0764;color:#fff">LEPAS SEMUA (<span id="cableCount">8</span>)</button></div>
+<div class="rackwrap" id="rackWrap">
+<div class="unit"><span class="slot">1</span><span class="brand"><b>XZ</b> AUDIO SOURCE</span>
+<div class="jrow">
+<div>AUDIO SOURCE PLAYBACK<div style="display:flex;gap:22px">
+<div><div class="jack" id="jSrc1" data-name="PLAYBACK CH1"></div>CH1</div>
+<div><div class="jack" id="jSrc2" data-name="PLAYBACK CH2"></div>CH2</div></div></div>
+<div>INPUT AUDIO SISTEM<div style="display:flex;gap:22px">
+<div><div class="jack" id="jSysR" data-name="INPUT SISTEM R"></div>R</div>
+<div><div class="jack" id="jSysL" data-name="INPUT SISTEM L"></div>L</div></div></div>
+<div class="power">POWER<i></i>AC 220V</div>
+</div></div>
+<div class="unit"><span class="slot">2</span><span class="brand"><b>XZ</b> AUDIO MIXER</span>
+<div class="jrow">
+<div><b>1</b><br>MIC IN<div class="jack xlr"></div>LINE IN<div class="jack" id="jLine1" data-name="CH1 LINE"></div>INSERT<div class="jack" id="jInsert1" data-name="CH1 INSERT"></div></div>
+<div><b>2</b><br>MIC IN<div class="jack xlr"></div>LINE IN<div class="jack" id="jLine2" data-name="CH2 LINE"></div>INSERT<div class="jack" id="jInsert2" data-name="CH2 INSERT"></div></div>
+<div>RETURN<div style="display:flex;gap:8px">
+<div><div class="jack" id="jRet1" data-name="RETURN CH1"></div>CH1</div>
+<div><div class="jack" id="jRet2" data-name="RETURN CH2"></div>CH2</div></div>
+AUX<div style="display:flex;gap:8px">
+<div><div class="jack" id="jAux1" data-name="AUX 1"></div>1</div>
+<div><div class="jack" id="jAux2" data-name="AUX 2"></div>2</div></div></div>
+<div>MAIN OUT<div style="display:flex;gap:14px">
+<div><div class="jack" id="jMainR" data-name="MASTER OUT R"></div>R</div>
+<div><div class="jack" id="jMainL" data-name="MASTER OUT L"></div>L</div></div></div>
+<div class="power">POWER<i></i>AC 220V</div>
+</div></div>
+<div class="unit black"><span class="slot">3</span><span class="brand"><b>XZ</b> PARAMETRIC EQ</span>
+<div class="jrow">
+<div class="tiny" style="text-align:left">⚠ CAUTION<br>AC 220V 15W</div>
+<div style="font-style:italic;font-weight:bold;font-size:20px;color:#f59e0b">XZ<div style="font-size:7px;color:#fff">PARAMETRIC EQ</div></div>
+<div>CHANNEL-A<div style="display:flex;gap:10px">
+<div><div class="jack" id="jPeqInA" data-name="PEQ CHANNEL A INPUT"></div>INPUT</div>
+<div><div class="jack" id="jPeqOutA" data-name="PEQ CHANNEL A OUTPUT"></div>OUTPUT</div></div>
+CHANNEL-B<div style="display:flex;gap:10px">
+<div><div class="jack" id="jPeqInB" data-name="PEQ CHANNEL B INPUT"></div>INPUT</div>
+<div><div class="jack" id="jPeqOutB" data-name="PEQ CHANNEL B OUTPUT"></div>OUTPUT</div></div></div>
+</div></div>
+<div class="unit black"><span class="slot">4</span><span class="brand"><b>XZ</b> GRAPHIC EQUALISER</span>
+<div class="jrow">
+<div class="tiny" style="text-align:left">⚠ CAUTION<br>AC 220V 15W</div>
+<div style="font-style:italic;font-weight:bold;font-size:20px">XZ<div style="font-size:7px">GRAPHIC EQUALISER</div></div>
+<div>CHANNEL-A<div style="display:flex;gap:10px">
+<div><div class="jack" id="jEqInA" data-name="EQX CHANNEL A INPUT"></div>INPUT</div>
+<div><div class="jack" id="jEqOutA" data-name="EQX CHANNEL A OUTPUT"></div>OUTPUT</div></div>
+CHANNEL-B<div style="display:flex;gap:10px">
+<div><div class="jack" id="jEqInB" data-name="EQX CHANNEL B INPUT"></div>INPUT</div>
+<div><div class="jack" id="jEqOutB" data-name="EQX CHANNEL B OUTPUT"></div>OUTPUT</div></div></div>
+</div></div>
+<div class="unit black empty"><span class="slot">5</span>
+<b>SLOT 5 • KOSONG</b><span style="font-size:8px">Tambahkan ACC dari Virtual Rack</span></div>
+<svg id="cableSvg"></svg>
+</div>
+<div class="route" id="routeText"></div>
+</section>
+<section class="screen" id="scrSettings">
+<div class="secTitle">SETTINGS<small>XZ Audio Mixer</small></div>
+<div class="panel"><h3>AUDIO ENGINE</h3>
+<table style="width:100%;font-size:11px;line-height:1.9">
+<tr><td>Status engine</td><td style="text-align:right;color:#4ade80"><b>AKTIF</b></td></tr>
+<tr><td>Sample rate</td><td style="text-align:right" id="sr2">48000 Hz</td></tr>
+<tr><td>Buffer</td><td style="text-align:right">480 frame</td></tr></table>
+<button class="bigbtn" id="restartBtn">RESTART ENGINE</button></div>
+<div class="panel"><h3>PLAYBACK &amp; LAYAR</h3><div id="switches"></div></div>
+</section>
+<section class="screen" id="scrInfo">
+<div class="secTitle">MENU<small>XZ Audio Mixer</small></div>
+<button class="menuitem"><div><b>⚙️ Audio Configuration<em>Pengaturan sistem audio</em></b><small>Konfigurasi input, output, performa.</small></div><span>›</span></button>
+<div class="panel"><h3>📊 METERING &amp; CALIBRATION</h3>
+<label style="display:flex;justify-content:space-between;font-size:11px">Sensitivitas VU <span id="sensLab">0.0 dB</span></label>
+<input type="range" class="h" id="sens" min="-18" max="18" value="0"></div>
+<button class="menuitem"><div><b>📜 Lisensi<em>Hak cipta &amp; open source</em></b><small>Ketentuan penggunaan aplikasi.</small></div><span>›</span></button>
+<button class="menuitem"><div><b>🔒 Kebijakan Privasi<em>Privacy Policy</em></b><small>Data yang diakses aplikasi.</small></div><span>›</span></button>
+<button class="menuitem"><div><b>ℹ️ About XZ Audio Labs<em>Identitas aplikasi</em></b><small>XZ Audio Mixer Pro 1.0</small></div><span>›</span></button>
+</section>
+<div id="showcase">
+<div style="display:flex;justify-content:space-between;align-items:center">
+<h2 style="margin:0;color:#facc15">SHOWCASE</h2>
+<button id="showClose" style="padding:9px 13px;border:0;border-radius:6px;background:#f59e0b;color:#000;font-weight:bold">TUTUP</button></div>
+<div id="showList"></div>
+</div>
+<div id="editor">
+<div id="edHead"><button id="edBack">◀ KEMBALI</button><b id="edTitle">EDITOR</b><button id="edReset">RESET</button></div>
+<div id="edBody"></div>
+</div>
+<div id="toast"></div>
+<nav class="nav">
+<button data-scr="scrMixer" class="on"><span>🎚</span>MIXER</button>
+<button data-scr="scrPlay"><span>🎵</span>PLAYBACK</button>
+<button data-scr="scrPanel"><span>🔌</span>PANEL BELAKANG</button>
+<button data-scr="scrSettings"><span>⚙️</span>SETTINGS</button>
+<button data-scr="scrInfo"><span>ℹ️</span>INFO</button>
+</nav>
+<input type="file" id="file" accept="audio/*" multiple hidden><audio id="au" preload="auto"></audio>
+<script>
+let toastT;function toast(t){let el=document.getElementById("toast");el.textContent=t;el.style.display="block";clearTimeout(toastT);toastT=setTimeout(()=>el.style.display="none",2400);}
+let curScr="scrMixer";
+function goScreen(id){curScr=id;
+document.querySelectorAll(".screen").forEach(s=>s.classList.toggle("on",s.id==id));
+document.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("on",b.dataset.scr==id));
+if(id=="scrPanel")requestAnimationFrame(layoutCables);
+if(id=="scrMixer")requestAnimationFrame(()=>document.querySelectorAll(".faderbox").forEach(b=>b._draw()));}
+document.querySelectorAll(".nav button").forEach(b=>b.onclick=()=>goScreen(b.dataset.scr));
+goRack.onclick=()=>goScreen("scrRack");
+rackBack.onclick=()=>goScreen("scrPlay");
+panelBack.onclick=()=>goScreen("scrPlay");
+let ctx,master,anM,limiter,bassBoost,delay,delayRet,verb,verbRet,speakerGain,chs=[];
+let peqFilters=[],eqFilters=[],extraVerbGain,extraDelayGain,mMid;
+let muted=[0,0,0],solo=-1,playlist=[],track=0,pan8d=null,panVal=[0,0];
+let faderVal=[.72,.72,.72],gainVal=[1,1,1],levelVal=1,sensVal=1,autoDjOn=0;
+let peqBands=[
+{name:"LF",freq:80,gain:0,color:"#38bdf8",type:"lowshelf"},
+{name:"LMF",freq:250,gain:0,color:"#4ade80",type:"peaking"},
+{name:"MF",freq:1000,gain:0,color:"#fb923c",type:"peaking"},
+{name:"HMF",freq:3500,gain:0,color:"#c084fc",type:"peaking"},
+{name:"HF",freq:12000,gain:0,color:"#f87171",type:"highshelf"}];
+let eqVals=Array(10).fill(0),eqBypass=0,peqBypass=0;
+function applyLevels(){if(!ctx)return;
+chs.forEach((c,i)=>c.g.gain.value=(muted[i]||(solo>=0&&solo!=i))?0:faderVal[i]*1.6*gainVal[i]);
+master.gain.value=muted[2]?0:faderVal[2]*1.6*gainVal[2]*levelVal;}
+function applyEQ(){if(!ctx)return;
+peqBands.forEach((b,i)=>{peqFilters[i].frequency.value=b.freq;peqFilters[i].gain.value=peqBypass?0:b.gain;});
+eqFilters.forEach((f,i)=>f.gain.value=eqBypass?0:eqVals[i]);}
+function init(){if(ctx){if(ctx.state=="suspended")ctx.resume();return;}
+ctx=new(window.AudioContext||webkitAudioContext)();
+sr.textContent=Math.round(ctx.sampleRate/1000)+" kHz";sr2.textContent=ctx.sampleRate+" Hz";
+lat.textContent=Math.round((ctx.outputLatency||ctx.baseLatency||.013)*1000)+" ms";
+master=ctx.createGain();
+mMid=ctx.createBiquadFilter();mMid.type="peaking";mMid.frequency.value=1000;
+bassBoost=ctx.createBiquadFilter();bassBoost.type="lowshelf";bassBoost.frequency.value=100;
+limiter=ctx.createDynamicsCompressor();limiter.threshold.value=-6;limiter.ratio.value=20;
+anM=ctx.createAnalyser();anM.fftSize=128;speakerGain=ctx.createGain();
+peqFilters=peqBands.map(b=>{let f=ctx.createBiquadFilter();f.type=b.type;f.frequency.value=b.freq;return f;});
+eqFilters=[31,62,125,250,500,1000,2000,4000,8000,16000].map(fr=>{let f=ctx.createBiquadFilter();f.type="peaking";f.frequency.value=fr;f.Q.value=1.1;return f;});
+let chain=[master,mMid,bassBoost,...peqFilters,...eqFilters,limiter,anM,speakerGain];
+for(let i=0;i<chain.length-1;i++)chain[i].connect(chain[i+1]);
+speakerGain.connect(ctx.destination);
+delay=ctx.createDelay(1);delay.delayTime.value=.28;
+let fb=ctx.createGain();fb.gain.value=.35;delay.connect(fb);fb.connect(delay);
+delayRet=ctx.createGain();delayRet.gain.value=0;delay.connect(delayRet);delayRet.connect(master);
+verb=ctx.createConvolver();let len=ctx.sampleRate/2,buf=ctx.createBuffer(1,len,ctx.sampleRate),d=buf.getChannelData(0);
+for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,2.5);
+verb.buffer=buf;verbRet=ctx.createGain();verbRet.gain.value=0;verb.connect(verbRet);verbRet.connect(master);
+extraVerbGain=ctx.createGain();extraVerbGain.gain.value=0;
+extraDelayGain=ctx.createGain();extraDelayGain.gain.value=0;
+master.connect(extraVerbGain);extraVerbGain.connect(verb);
+master.connect(extraDelayGain);extraDelayGain.connect(delay);
+for(let i=0;i<2;i++){let g=ctx.createGain(),lo=ctx.createBiquadFilter(),mid=ctx.createBiquadFilter(),hi=ctx.createBiquadFilter(),pan=ctx.createStereoPanner(),an=ctx.createAnalyser(),aux1=ctx.createGain(),aux2=ctx.createGain(),route=ctx.createGain();
+an.fftSize=64;lo.type="lowshelf";lo.frequency.value=200;mid.type="peaking";mid.frequency.value=1000;
+hi.type="highshelf";hi.frequency.value=4000;aux1.gain.value=0;aux2.gain.value=0;
+g.connect(lo);lo.connect(mid);mid.connect(hi);hi.connect(pan);pan.connect(an);an.connect(route);route.connect(master);
+pan.connect(aux1);aux1.connect(delay);pan.connect(aux2);aux2.connect(verb);
+chs.push({g,lo,mid,hi,pan,an,aux1,aux2,route,src:null});}
+applyLevels();applyRoutes();applyEQ();}
+let knobDefs=[["GAIN","#9ca3af","-60","+20"],["HIGH","#38bdf8","-15","+15"],["MID","#4ade80","-15","+15"],["LOW","#f59e0b","-15","+15"],["AUX 1","#9ca3af","-60","+10"],["AUX 2","#9ca3af","-60","+10"],["PAN","#9ca3af","L","R"]];
+function stripHTML(i){return `<h2>${i<2?"CH "+(i+1):"MASTER"}<span class="clip">CLIP<i id="clip${i}"></i></span></h2>`+
+(i<2?knobDefs.map(k=>`<div class="klab">${k[0]}</div>
+<div class="knobwrap" data-l="${k[2]}" data-r="${k[3]}"><div class="knobbox" data-i="${i}" data-k="${k[0]}" style="--c:${k[1]}"><div class="arc"></div><div class="knob"></div></div></div>
+<div class="kval">${k[0]=="PAN"?"C":k[0].startsWith("AUX")?"OFF":"0.0 dB"}</div>`).join("")+
+`<div class="mini"><button data-m="${i}">MUTE</button><button data-s="${i}">SOLO</button></div>
+<div class="faderbox" data-f="${i}"><div class="track"></div>
+<div class="ticks"><span>10</span><span>0</span><span>10</span><span>20</span><span>40</span><span>60</span></div>
+<div class="thumb"></div></div>`
+:`<div style="display:flex;justify-content:center;gap:16px;font-size:8px"><span>L</span><span>R</span></div>
+<div class="vuwrap"><div class="vu"><i id="vuL"></i></div>
+<div class="vunums"><span>0</span><span>-6</span><span>-15</span><span>-30</span><span>-50</span></div>
+<div class="vu"><i id="vuR"></i></div></div>
+<div class="faderbox" data-f="2" style="flex:0 0 34%"><div class="track"></div>
+<div class="ticks"><span>10</span><span>0</span><span>10</span><span>20</span><span>40</span><span>60</span></div>
+<div class="thumb"></div></div>`);}
+strip0.innerHTML=stripHTML(0);strip1.innerHTML=stripHTML(1);stripM.innerHTML=stripHTML(2);
+function drag(el,onMove){el.addEventListener("pointerdown",e=>{
+e.preventDefault();el.setPointerCapture(e.pointerId);init();
+let raf=0,last=e;
+let move=ev=>{last=ev;if(!raf)raf=requestAnimationFrame(()=>{raf=0;onMove(last);});};
+move(e);el.onpointermove=move;
+el.onpointerup=el.onpointercancel=()=>el.onpointermove=null;});}
+document.querySelectorAll(".faderbox").forEach(box=>{let i=+box.dataset.f,thumb=box.querySelector(".thumb");
+box._draw=()=>{thumb.style.transform=`translateY(${(1-faderVal[i])*(box.clientHeight-26)}px)`;};
+thumb.style.top="0";requestAnimationFrame(box._draw);
+drag(box,e=>{let r=box.getBoundingClientRect();
+faderVal[i]=Math.max(0,Math.min(1,1-(e.clientY-r.top)/r.height));
+box._draw();applyLevels();});});
+document.querySelectorAll(".knobbox").forEach(box=>{
+let val=0,i=+box.dataset.i,key=box.dataset.k,startY=0,startVal=0;
+let knob=box.querySelector(".knob"),arc=box.querySelector(".arc"),lab=box.parentElement.nextElementSibling;
+box.addEventListener("pointerdown",e=>{startY=e.clientY;startVal=val;});
+drag(box,e=>{
+val=Math.max(-135,Math.min(135,startVal+(startY-e.clientY)*1.7));
+knob.style.transform=`rotate(${val}deg)`;
+arc.style.setProperty("--a",(val+135)+"deg");
+lab.textContent=key=="PAN"?(Math.abs(val)<8?"C":(val<0?"L":"R")+Math.round(Math.abs(val)/135*100)):key.startsWith("AUX")&&val<=-130?"OFF":(val/135*15).toFixed(1)+" dB";
+let db=val/135*15,c=chs[i];
+if(key=="GAIN"){gainVal[i]=Math.max(0,1+val/100);applyLevels();}
+if(key=="HIGH")c.hi.gain.value=db;
+if(key=="MID")c.mid.gain.value=db;
+if(key=="LOW")c.lo.gain.value=db;
+if(key=="AUX 1")c.aux1.gain.value=Math.max(0,(val+135)/270)*.8;
+if(key=="AUX 2")c.aux2.gain.value=Math.max(0,(val+135)/270)*.8;
+if(key=="PAN"){panVal[i]=val/135;c.pan.pan.value=panVal[i];}});});
+document.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>{init();let i=+b.dataset.m;muted[i]=!muted[i];b.classList.toggle("on",muted[i]);applyLevels();});
+document.querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>{init();let i=+b.dataset.s;solo=solo==i?-1:i;document.querySelectorAll("[data-s]").forEach(x=>x.classList.toggle("on",+x.dataset.s==solo));applyLevels();});
+async function startMic(ch){init();
+try{let s=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false}});
+if(chs[ch].src)chs[ch].src.disconnect();
+chs[ch].src=ctx.createMediaStreamSource(s);chs[ch].src.connect(chs[ch].g);
+toast("Mic nyala di CH "+(ch+1));}catch(e){toast("Mic ditolak");}}
+[0,1].forEach(ch=>{let box=document.getElementById("src"+ch);
+[["🎵 Music Internal","internal",1],["📁 File Lagu","file",0],["🎤 Microphone","mic",0],["🔌 EXT IN","ext",1]]
+.forEach(o=>{let b=document.createElement("button");
+b.className="opt"+(o[2]?" dis":"")+((ch==0&&o[1]=="file")||(ch==1&&o[1]=="mic")?" on":"");
+b.innerHTML=o[0]+"<i></i>";
+b.onclick=()=>{if(o[2])return toast(o[0]+" dikunci Android");
+init();box.querySelectorAll(".opt").forEach(x=>x.classList.remove("on"));b.classList.add("on");
+if(o[1]=="file")file.click();if(o[1]=="mic")startMic(ch);};
+box.appendChild(b);});});
+["🔊 Speaker Internal","🎧 Headphone / Jack 3.5mm","🔌 USB Audio"].forEach((o,idx)=>{
+let b=document.createElement("button");b.className="opt"+(idx==0?" on":"");b.innerHTML=o+"<i></i>";
+b.onclick=()=>{outs.querySelectorAll(".opt").forEach(x=>x.classList.remove("on"));b.classList.add("on");
+infoOut.innerHTML="Output sedang aktif ke<br><b>"+o.slice(2)+"</b>";};
+outs.appendChild(b);});
+levelOut.oninput=()=>{init();levelVal=levelOut.value/100;levelLab.textContent=levelOut.value+"%";applyLevels();};
+function ears(){return `<span class="ear l"><i></i><i></i><i></i></span><span class="ear r"><i></i><i></i><i></i></span>`;}
+function peqPts(w,h){return peqBands.map(b=>[(Math.log10(b.freq)-Math.log10(20))/(Math.log10(20000)-Math.log10(20))*w,h/2-b.gain/15*(h/2-8)]);}
+function drawPeqMini(){let svg=document.getElementById("peqMini");if(!svg)return;
+let w=300,h=82,pts=peqPts(w,h);
+let d=`M 0 ${pts[0][1]}`+pts.map(p=>` L ${p[0]} ${p[1]}`).join("")+` L ${w} ${pts[4][1]}`;
+svg.setAttribute("viewBox",`0 0 ${w} ${h}`);
+svg.innerHTML=`<path d="${d} L ${w} ${h} L 0 ${h} Z" fill="#f9731644"></path><path d="${d}" fill="none" stroke="#f97316" stroke-width="2"></path>`+pts.map((p,i)=>`<circle cx="${p[0]}" cy="${p[1]}" r="5" fill="${peqBands[i].color}"></circle>`).join("");}
+function gearCard(name,sub,face,onBypass,editorFn){
+let d=document.createElement("div");d.className="gear";
+d.innerHTML=`<div class="gearhead"><span class="dot"></span><div class="gearname"><b>${name}</b><div>${sub}</div></div>
+<button class="gbtn bypass">BYPASS</button><button class="gbtn setting">SETTING</button><button class="gbtn x">✕</button></div>${face}`;
+let addBtn=document.getElementById("addGear");
+if(addBtn)gearList.insertBefore(d,addBtn);else gearList.appendChild(d);
+d.querySelector(".face").onclick=()=>{if(editorFn)openEditor(name,editorFn);};
+d.querySelector(".setting").onclick=()=>{if(editorFn)openEditor(name,editorFn);};
+d.querySelector(".x").onclick=()=>{init();if(onBypass)onBypass(1);d.remove();updateAcc();};
+d.querySelector(".bypass").onclick=e=>{init();let on=d.classList.toggle("bypassed");e.target.classList.toggle("on",on);if(onBypass)onBypass(on);};
+updateAcc();return d;}
+function updateAcc(){accCount.textContent=document.querySelectorAll(".gear").length+" / 10 ACC di rack";}
+let edResetFn=null;
+function openEditor(title,fn){edTitle.textContent=title;editor.classList.add("on");fn(edBody);}
+edBack.onclick=()=>{editor.classList.remove("on");drawPeqMini();};
+edReset.onclick=()=>{if(edResetFn)edResetFn();};
+function peqEditor(body){edResetFn=()=>{peqBands.forEach(b=>b.gain=0);init();applyEQ();peqEditor(body);};
+body.innerHTML=`<svg id="peqSvg"></svg><div class="bandRow">${peqBands.map((b,i)=>`<div class="band" style="background:#27272a;border:1px solid ${b.color}">${b.name}<br><span id="peqLab${i}"></span></div>`).join("")}</div>
+<div style="font-size:10px;color:#ccc;margin-top:10px">Seret titik: kiri-kanan frekuensi, atas-bawah gain.</div>`;
+let svg=document.getElementById("peqSvg");
+function labels(){peqBands.forEach((b,i)=>{document.getElementById("peqLab"+i).innerHTML=(b.freq>=1000?(b.freq/1000).toFixed(2)+" kHz":b.freq+" Hz")+"<br>"+b.gain.toFixed(1)+" dB";});}
+function draw(){let w=svg.clientWidth||340,h=svg.clientHeight||320;
+svg.setAttribute("viewBox",`0 0 ${w} ${h}`);
+let pts=peqPts(w,h);
+let d=`M 0 ${pts[0][1]}`+pts.map(p=>` L ${p[0]} ${p[1]}`).join("")+` L ${w} ${pts[4][1]}`;
+svg.innerHTML=`<path d="${d} L ${w} ${h} L 0 ${h} Z" fill="#f9731633"></path><path d="${d}" fill="none" stroke="#f97316" stroke-width="2.5"></path>`+pts.map((p,i)=>`<circle data-i="${i}" cx="${p[0]}" cy="${p[1]}" r="14" fill="${peqBands[i].color}" stroke="#fff" stroke-width="2"></circle>`).join("");
+svg.querySelectorAll("circle").forEach(pt=>{drag(pt,e=>{let i=+pt.dataset.i,r=svg.getBoundingClientRect();
+let x=Math.max(0,Math.min(1,(e.clientX-r.left)/r.width));
+let y=Math.max(0,Math.min(1,(e.clientY-r.top)/r.height));
+peqBands[i].freq=Math.round(Math.pow(10,Math.log10(20)+x*(Math.log10(20000)-Math.log10(20))));
+peqBands[i].gain=Math.round((0.5-y)*30*2)/2;
+applyEQ();labels();draw();});});}
+labels();requestAnimationFrame(draw);}
+function eqEditor(body){edResetFn=()=>{eqVals=Array(10).fill(0);init();applyEQ();eqEditor(body);};
+let labels=["31","62","125","250","500","1k","2k","4k","8k","16k"];
+body.innerHTML=`<div class="eqBig">${eqVals.map((v,i)=>`<div><input type="range" data-i="${i}" min="-12" max="12" value="${v}"><br>${labels[i]}<br><b id="eqLab${i}">${v} dB</b></div>`).join("")}</div>
+<div class="grid" style="margin-top:10px">
+<button data-preset="flat">FLAT</button><button data-preset="bass">BASS</button><button data-preset="vocal">VOCAL</button>
+<button data-preset="treble">TREBLE</button><button data-preset="party">PARTY</button><button data-preset="horeg">HOREG 🔥</button></div>`;
+body.querySelectorAll("input").forEach(s=>s.oninput=()=>{init();eqVals[+s.dataset.i]=+s.value;document.getElementById("eqLab"+s.dataset.i).textContent=s.value+" dB";applyEQ();});
+body.querySelectorAll("[data-preset]").forEach(b=>b.onclick=()=>{init();
+eqVals={flat:[0,0,0,0,0,0,0,0,0,0],bass:[10,9,7,4,0,0,0,0,0,0],vocal:[-4,-2,0,3,6,6,4,2,0,0],treble:[0,0,0,0,0,2,4,7,9,10],party:[8,7,4,0,-2,0,3,5,6,6],horeg:[12,12,10,6,0,-2,0,4,6,8]}[b.dataset.preset].slice();
+applyEQ();eqEditor(body);});}
+gearCard("XZ PEQ","PARAMETRIC EQUALISER",
+`<div class="face peqface">${ears()}<span class="brand"><b>XZ</b> Parametric EQ</span>
+<svg class="peqMini" id="peqMini"></svg>
+<div class="bandRow">${peqBands.map(b=>`<div class="band" style="background:#18181b;border:1px solid ${b.color}">${b.name}<br>${b.freq>=1000?b.freq/1000+" kHz":b.freq+" Hz"}</div>`).join("")}</div>
+<div style="font-size:6px;margin-top:4px">XZ AUDIO LABS • Ketuk buat edit</div></div>`,
+on=>{peqBypass=on;applyEQ();},peqEditor);
+drawPeqMini();
+function eqRow(){return `<div class="eqrow">`+Array.from({length:16},()=>`<div><input type="range" min="-12" max="12" value="0"></div>`).join("")+`</div>`;}
+gearCard("EQX","GRAPHIC EQUALISER",
+`<div class="face eqface">${ears()}<span class="brand">EQX - GRAPHIC EQUALISER</span>
+${eqRow()}${eqRow()}
+<div class="eqside">CH-1<div class="mknob"></div>LEVEL CH-2<div class="mknob"></div>LEVEL</div>
+<div style="font-size:6px">2 kanal • 31 band • ±12 dB • Ketuk buat edit</div></div>`,
+on=>{eqBypass=on;applyEQ();},eqEditor);
+let addBtn=document.createElement("button");addBtn.id="addGear";
+addBtn.textContent="+ ADD NEW OUTBOARD GEAR";
+addBtn.onclick=()=>showcase.classList.add("on");
+gearList.appendChild(addBtn);
+let extraDefs={
+comp:["ZQX COMPRESSOR","Threshold • Compression • Output","maxface",on=>{if(ctx)limiter.ratio.value=on?1:8;}],
+verb:["ULTRAVERB 2","Reverb • Delay • 199 program","peqface",on=>{if(ctx)extraVerbGain.gain.value=on?0:.35;}],
+harmonic:["XZ HARMONIC ENHANCER","Tone • Presence • Output","peqface",on=>{if(ctx)bassBoost.gain.value=on?0:7;}],
+deep:["XZ DEEP MAXIMIZER","Sub bass dalam • Process","maxface",on=>{if(ctx){limiter.threshold.value=on?0:-6;limiter.ratio.value=on?1:20;}}],
+lms:["XZLMS v1","2 in 4 out • Crossover • Limiter","lmsface",on=>{if(ctx)bassBoost.gain.value=on?0:9;}],
+delay:["XZ DELAY","Echo 280ms","peqface",on=>{if(ctx)extraDelayGain.gain.value=on?0:.3;}]};
+Object.keys(extraDefs).forEach(key=>{let def=extraDefs[key];
+let item=document.createElement("div");item.className="showitem";
+item.innerHTML=`<div><b>${def[0]}</b><small>${def[1]}</small></div><button>+ TAMBAH</button>`;
+item.querySelector("button").onclick=()=>{init();
+if(document.querySelectorAll(".gear").length>=10)return toast("Rack penuh");
+gearCard(def[0],def[1],
+`<div class="face ${def[2]}">${ears()}<span class="brand"><b>XZ</b> ${def[0]}</span>
+<div class="maxrow"><div style="font-style:italic;font-size:16px">XZ</div><div class="vent"></div>
+<div><div class="oknob"></div>AMOUNT</div><div><div class="oknob"></div>MIX</div>
+<div><div class="oknob"></div>OUTPUT</div><div class="vent"></div></div>
+<div style="font-size:6px;margin-top:5px">XZ AUDIO LABS • MADE IN INDONESIA</div></div>`,
+def[3],null);
+def[3](false);showcase.classList.remove("on");toast(def[0]+" masuk rack");};
+showList.appendChild(item);});
+showBtn.onclick=()=>showcase.classList.add("on");
+showClose.onclick=()=>showcase.classList.remove("on");
+let cables=[
+{from:"jSrc1",to:"jLine1",color:"#f59e0b"},{from:"jSrc2",to:"jLine2",color:"#f59e0b"},
+{from:"jSysL",to:"jMainL",color:"#22c55e"},{from:"jSysR",to:"jMainR",color:"#22c55e"},
+{from:"jInsert1",to:"jPeqInA",color:"#c084fc"},{from:"jInsert2",to:"jEqInA",color:"#38bdf8"},
+{from:"jPeqOutA",to:"jRet1",color:"#c084fc"},{from:"jEqOutA",to:"jRet2",color:"#38bdf8"}];
+let selected=null,NS="http://www.w3.org/2000/svg";
+cables.forEach(c=>{c.path=document.createElementNS(NS,"path");
+c.path.setAttribute("stroke",c.color);c.path.setAttribute("stroke-width",7);
+c.path.setAttribute("class","cable");cableSvg.appendChild(c.path);});
+function jackCenter(id){let el=document.getElementById(id),w=rackWrap.getBoundingClientRect(),r=el.getBoundingClientRect();
+return{x:r.left-w.left+r.width/2,y:r.top-w.top+r.height/2};}
+function layoutCables(){
+cableSvg.setAttribute("width",rackWrap.clientWidth);
+cableSvg.setAttribute("height",rackWrap.clientHeight);
+cables.forEach(c=>{if(!c.from||!c.to){c.path.setAttribute("d","");return;}
+let a=jackCenter(c.from),b=jackCenter(c.to);
+let sag=Math.min(140,40+Math.hypot(b.x-a.x,b.y-a.y)*.3);
+c.path.setAttribute("d",`M ${a.x} ${a.y} C ${a.x} ${a.y+sag}, ${b.x} ${b.y+sag}, ${b.x} ${b.y}`);});
+cableCount.textContent=cables.filter(c=>c.from&&c.to).length;
+routeText.innerHTML=cables.filter(c=>c.from&&c.to).map(c=>`${document.getElementById(c.from).dataset.name} → ${document.getElementById(c.to).dataset.name} <b>●</b>`).join("<br>");
+applyRoutes();}
+function applyRoutes(){if(!ctx)return;
+let has=(a,b)=>cables.some(c=>(c.from==a&&c.to==b)||(c.from==b&&c.to==a));
+chs[0].route.gain.value=has("jSrc1","jLine1")?1:0;
+chs[1].route.gain.value=has("jSrc2","jLine2")?1:0;
+speakerGain.gain.value=(has("jSysL","jMainL")||has("jSysR","jMainR"))?1:0;}
+document.querySelectorAll(".jack[data-name]").forEach(j=>j.onclick=()=>{init();let id=j.id;
+if(!selected){
+let c=cables.find(c=>c.from==id||c.to==id)||cables.find(c=>!c.from||!c.to);
+if(!c)return;
+selected={c,end:c.from==id?"from":c.to==id?"to":!c.from?"from":"to",old:c.from==id||c.to==id?id:null};
+if(!selected.old)c[selected.end]=id;
+j.classList.add("sel");
+cableHint.textContent=j.dataset.name+" dipilih • sentuh jack tujuan";
+toast(j.dataset.name+" dipilih • sentuh jack tujuan");
+layoutCables();return;}
+document.querySelectorAll(".jack.sel").forEach(x=>x.classList.remove("sel"));
+if(id==selected.old){selected.c[selected.end]=null;toast("Kabel dilepas dari "+j.dataset.name);}
+else{selected.c[selected.end]=id;
+let a=document.getElementById(selected.c.from),b=document.getElementById(selected.c.to);
+if(a&&b)toast("Tersambung: "+a.dataset.name+" → "+b.dataset.name);}
+selected=null;cableHint.textContent="Sentuh jack untuk menyambung kabel";
+layoutCables();});
+unplugAll.onclick=()=>{init();cables.forEach(c=>{c.from=null;c.to=null;});selected=null;layoutCables();};
+function loadTrack(){if(!playlist.length)return;
+if(au.src)URL.revokeObjectURL(au.src);
+au.src=URL.createObjectURL(playlist[track]);
+title.textContent=playlist[track].name;deckState.textContent="PLAYING";au.play();
+plist.innerHTML=playlist.map((f,i)=>`<button data-t="${i}" style="display:block;width:100%;text-align:left;padding:9px;margin-top:5px;border:1px solid #4a145e;border-radius:6px;background:${i==track?"#f59e0b":"#1c0524"};color:${i==track?"#000":"#fff"};font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${i==track?"▶ ":""}${i+1}. ${f.name}</button>`).join("");
+plist.querySelectorAll("button").forEach(b=>b.onclick=()=>{track=+b.dataset.t;loadTrack();});}
+file.onchange=()=>{if(!file.files.length)return;init();
+playlist=[...file.files];track=0;
+if(!chs[0].fileSrc){chs[0].fileSrc=ctx.createMediaElementSource(au);chs[0].fileSrc.connect(chs[0].g);}
+loadTrack();};
+loadBtn.onclick=()=>{init();file.click();};
+micBtn.onclick=()=>startMic(1);
+au.onended=()=>{if(playlist.length&&!au.loop){track=(track+1)%playlist.length;loadTrack();}};
+next.onclick=()=>{if(playlist.length){track=(track+1)%playlist.length;loadTrack();}};
+prev.onclick=()=>{if(playlist.length){track=(track-1+playlist.length)%playlist.length;loadTrack();}};
+play.onclick=()=>{init();au.play();deckState.textContent="PLAYING";};
+pauseBtn.onclick=()=>{au.pause();deckState.textContent="PAUSED";};
+stopBtn.onclick=()=>{au.pause();au.currentTime=0;deckState.textContent="IDLE";};
+loopBtn.onclick=()=>{au.loop=!au.loop;loopBtn.classList.toggle("on",au.loop);};
+shuffleBtn.onclick=()=>{if(playlist.length>1){track=Math.floor(Math.random()*playlist.length);loadTrack();}};
+autoDj.onclick=()=>{autoDjOn=!autoDjOn;autoDj.classList.toggle("on",autoDjOn);};
+seek.oninput=()=>{if(au.duration)au.currentTime=seek.value/100*au.duration;};
+setInterval(()=>{if(curScr=="scrPlay"&&au.duration)seek.value=au.currentTime/au.duration*100;
+if(autoDjOn&&au.duration&&au.duration-au.currentTime<6&&playlist.length>1&&!au.paused){track=(track+1)%playlist.length;loadTrack();}},700);
+function toggle(id,fn){let b=document.getElementById(id);b.onclick=()=>{init();b.classList.toggle("on");fn(b.classList.contains("on"));};}
+toggle("fBass",on=>bassBoost.gain.value=on?12:0);
+toggle("fKaraoke",on=>mMid.gain.value=on?-14:0);
+toggle("fEcho",on=>delayRet.gain.value=on?.7:0);
+toggle("fVerb",on=>verbRet.gain.value=on?.9:0);
+toggle("f8d",on=>{if(on)pan8d=setInterval(()=>chs[0].pan.pan.value=Math.sin(Date.now()/900),90);else{clearInterval(pan8d);chs[0].pan.pan.value=panVal[0];}});
+[["Sinkron CH 1 + CH 2","Satu lagu diputar di kedua channel.",1],
+["Ulangi lagu CH 2","Diputar lagi dari awal setelah selesai.",0],
+["Pause saat headset dicabut","Otomatis pause bila Bluetooth terputus.",1],
+["Layar tetap menyala","Layar tidak mati sendiri.",0],
+["Layar penuh","Sembunyikan tombol navigasi HP.",1],
+["Konfirmasi sebelum keluar","Tanya dulu sebelum keluar.",1]].forEach(s=>{
+let row=document.createElement("div");row.className="switchRow";
+row.innerHTML=`<div>${s[0]}<small>${s[1]}</small></div><button class="sw ${s[2]?"on":""}"></button>`;
+row.querySelector(".sw").onclick=e=>e.target.classList.toggle("on");
+switches.appendChild(row);});
+restartBtn.onclick=async()=>{if(ctx){await ctx.suspend();await ctx.resume();}toast("Engine direstart ✓");};
+sens.oninput=()=>{sensVal=Math.pow(10,sens.value/20);sensLab.textContent=(+sens.value).toFixed(1)+" dB";};
+let smooth=0,lastT=0,buf=new Uint8Array(64);
+function meterLoop(t){requestAnimationFrame(meterLoop);
+if(!ctx||document.hidden||curScr!="scrMixer"||t-lastT<50)return;
+lastT=t;anM.getByteFrequencyData(buf);
+let s=0;for(let i=0;i<buf.length;i++)s+=buf[i];
+let v=s/buf.length/140*sensVal;
+smooth+=(v-smooth)*(v>smooth?.6:.15);
+vuL.style.transform=`scaleY(${Math.min(1,smooth)})`;
+vuR.style.transform=`scaleY(${Math.min(1,smooth*.94)})`;
+clip0.classList.toggle("on",smooth>.8);
+clip1.classList.toggle("on",smooth>.8);
+clip2.classList.toggle("on",smooth>.8);}
+requestAnimationFrame(meterLoop);
+</script></body></html>
