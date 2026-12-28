@@ -618,4 +618,35 @@ clip0.classList.toggle("on",smooth>.8);
 clip1.classList.toggle("on",smooth>.8);
 clip2.classList.toggle("on",smooth>.8);}
 requestAnimationFrame(meterLoop);
-</script></body></html>
+</script></body></html><style>
+.gear{background:linear-gradient(180deg,#341040,#1e0629);box-shadow:0 10px 24px #0009,inset 0 1px 0 #ffffff22}
+.face{box-shadow:inset 0 2px 0 #ffffff55,inset 0 -14px 24px #0005,0 6px 14px #0008}
+.ear{background:linear-gradient(90deg,#3f3f46,#18181b 60%,#27272a)}
+.ear i{background:radial-gradient(circle at 35% 30%,#e5e7eb,#6b7280 55%,#111);position:relative}
+.ear i:after{content:"";position:absolute;left:1px;right:1px;top:50%;height:2px;margin-top:-1px;background:#111;transform:rotate(38deg)}
+.face.eqface{background:linear-gradient(180deg,#f4f4f5,#a1a1aa)}
+.face.peqface{background:linear-gradient(180deg,#3f3f46,#09090b)}
+.face.maxface{background:linear-gradient(180deg,#fb923c,#c2410c)}
+.face.lmsface{background:linear-gradient(180deg,#2563eb,#172554)}
+.oknob,.mknob,.knob{background:repeating-conic-gradient(#3f3f46 0 6deg,#18181b 6deg 12deg);box-shadow:0 5px 10px #000a,inset 0 2px 3px #fff6,inset 0 -5px 8px #000}
+.oknob{width:44px;height:44px}
+.oknob:after{height:15px;width:4px;background:#fbbf24;box-shadow:0 0 6px #f59e0b}
+.thumb{box-shadow:0 4px 9px #000c,inset 0 1px 0 #fff}
+.eqrow input{pointer-events:auto}
+</style>
+<script>
+function makeKnobs(){
+document.querySelectorAll(".oknob,.mknob").forEach(k=>{
+if(k._done)return;k._done=1;k._v=0;k.style.touchAction="none";
+k.addEventListener("pointerdown",e=>{
+e.stopPropagation();e.preventDefault();
+k.setPointerCapture(e.pointerId);
+let y=e.clientY,v=k._v;
+k.onpointermove=ev=>{
+k._v=Math.max(-135,Math.min(135,v+(y-ev.clientY)*1.6));
+k.style.transform="rotate("+k._v+"deg)";};
+k.onpointerup=k.onpointercancel=()=>k.onpointermove=null;});
+k.addEventListener("click",e=>e.stopPropagation());});}
+makeKnobs();
+new MutationObserver(makeKnobs).observe(document.getElementById("gearList"),{childList:true,subtree:true});
+</script>
